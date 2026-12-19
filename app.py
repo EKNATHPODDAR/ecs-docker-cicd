@@ -9,7 +9,7 @@ def health():
 
 @app.route("/")
 def home():
-    return jsonify(message="Task Manager API running on AWS ECS Fargate")
+    return jsonify(message="Task Manager API deployed via GitHub Actions CI/CD")
 
 @app.route("/tasks", methods=["GET"])
 def get_tasks():
