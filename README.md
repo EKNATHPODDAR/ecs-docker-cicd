@@ -4,7 +4,7 @@ A Flask API packaged with Docker and deployed on **AWS ECS Fargate** behind an *
 
 ## Architecture
 
-![Architecture](architecture.png)
+![Architecture](file:///C:/Users/DELL/Downloads/architecture.svg)
 
 <details>
 <summary>Text version of the architecture</summary>
