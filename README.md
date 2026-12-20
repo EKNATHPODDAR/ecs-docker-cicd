@@ -4,10 +4,11 @@ A Flask API packaged with Docker and deployed on **AWS ECS Fargate** behind an *
 
 ## Architecture
 
-![Architecture](file:///C:/Users/DELL/Downloads/architecture.svg)
+<p align="center">
+  <img src="architecture.png" alt="Architecture diagram" width="100%">
+</p>
 
-<details>
-<summary>Text version of the architecture</summary>
+**Architecture flow (text view):**
 
 ```text
  CI/CD                                         RUNTIME
@@ -31,7 +32,6 @@ A Flask API packaged with Docker and deployed on **AWS ECS Fargate** behind an *
                                                  SNS (tm-alerts) -> Email alert
 ```
 
-</details>
 
 **CI/CD flow (steps 1 to 4):** a push to `main` triggers GitHub Actions, which builds the image, scans it with Trivy, pushes it to ECR and forces a new ECS deployment. Fargate pulls the new image and replaces tasks with a rolling update.
 
@@ -101,10 +101,3 @@ Docker, Amazon ECR, ECS Fargate, Application Load Balancer, CloudWatch, SNS, IAM
 - HTTPS with an ACM certificate on the ALB
 - OIDC-based GitHub to AWS authentication instead of access keys
 - Migrate the workload to EKS
-
-## Run Locally
-```bash
-docker build -t task-manager .
-docker run -p 8000:8000 task-manager
-curl localhost:8000/health
-```
