@@ -64,27 +64,73 @@ Docker, Amazon ECR, ECS Fargate, Application Load Balancer, CloudWatch, SNS, IAM
 
 ## Screenshots
 
-### Application running behind the ALB
-![App](screenshots/09-app-in-browser.png)
+### 1. Docker image
 
-### ECS service and running tasks
-![ECS](screenshots/04-ecs-cluster-service.png)
-![Tasks](screenshots/05-ecs-tasks-running.png)
+**Multi-stage build: image size is only 45.5 MB**
 
-### Load balancer targets healthy
-![Targets](screenshots/07-target-group-healthy.png)
+<img src="01-docker-images.png.png" alt="Docker image size" width="100%">
 
-### CI/CD pipeline
-![Actions](screenshots/14-github-actions-green.png)
-![Steps](screenshots/15-pipeline-steps.png)
+### 2. Image registry (Amazon ECR)
 
-### Monitoring and alerts
-![Alarms](screenshots/11-cloudwatch-alarms.png)
-![Logs](screenshots/10-cloudwatch-logs.png)
-![Email](screenshots/13-alarm-email.png)
+**Images pushed to ECR, tagged with the commit SHA and `latest`**
 
-### Docker image size
-![Docker](screenshots/01-docker-images.png)
+<img src="03-ecr-repo.png.png" alt="ECR repository" width="100%">
+
+### 3. ECS Fargate service
+
+**Cluster `tm-cluster`: service Active, 2/2 tasks running**
+
+<img src="04-ecs-cluster-service.png.png" alt="ECS cluster and service" width="100%">
+
+**Fargate tasks in Running state**
+
+<img src="05-ecs-tasks-running.png.png" alt="ECS tasks" width="100%">
+
+**Rolling deployment completed, circuit breaker shows 0 failed tasks**
+
+<img src="06-ecs-deployments.png.png" alt="ECS deployment" width="100%">
+
+### 4. Load balancer
+
+**Internet-facing Application Load Balancer, state Active**
+
+<img src="08-alb-details.png.png" alt="ALB details" width="100%">
+
+**Target group `tm-tg`: 2 targets Healthy, 0 Unhealthy**
+
+<img src="07-target-group-healthy.png.png" alt="Target group healthy" width="100%">
+
+**Application live through the ALB DNS after an automated deployment**
+
+<img src="09-app-in-browser.png.png" alt="App in browser" width="100%">
+
+### 5. CI/CD pipeline (GitHub Actions)
+
+**Workflow runs. Earlier red runs were my debugging steps, the latest runs are green**
+
+<img src="14-github-actions-green.png.png" alt="GitHub Actions runs" width="100%">
+
+**Every pipeline step passed: build, Trivy scan, push to ECR, deploy to ECS**
+
+<img src="15-pipeline-steps.png.png" alt="Pipeline steps" width="100%">
+
+### 6. Monitoring and alerts
+
+**Container logs in CloudWatch log group `/ecs/tm-task`**
+
+<img src="10-cloudwatch-logs.png.png" alt="CloudWatch logs" width="100%">
+
+**Alarms `tm-high-cpu` and `tm-unhealthy-hosts`, both with actions enabled**
+
+<img src="11-cloudwatch-alarms.png.png" alt="CloudWatch alarms" width="100%">
+
+**SNS email subscription confirmed**
+
+<img src="12-sns-subscription.png.png" alt="SNS subscription" width="100%">
+
+**Test alert email received from CloudWatch through SNS**
+
+<img src="13-alarm-email.png.png" alt="Alarm email" width="100%">
 
 ## Challenges and Fixes
 | Problem | Cause | Fix |
@@ -101,3 +147,10 @@ Docker, Amazon ECR, ECS Fargate, Application Load Balancer, CloudWatch, SNS, IAM
 - HTTPS with an ACM certificate on the ALB
 - OIDC-based GitHub to AWS authentication instead of access keys
 - Migrate the workload to EKS
+
+## Run Locally
+```bash
+docker build -t task-manager .
+docker run -p 8000:8000 task-manager
+curl localhost:8000/health
+```
